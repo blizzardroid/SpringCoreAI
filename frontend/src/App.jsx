@@ -48,6 +48,23 @@ function App() {
         }
     };
 
+    const [config, setConfig] = useState(null);
+
+    useEffect(() => {
+        fetchConfig();
+    }, []);
+
+    const fetchConfig = async () => {
+        try {
+            const res = await fetch(`${API_BASE}/config`);
+            if (!res.ok) throw new Error('Failed to fetch config');
+            const data = await res.json();
+            setConfig(data);
+        } catch (err) {
+            console.error('Config fetch failed:', err);
+        }
+    };
+
     const uploadFile = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -181,18 +198,11 @@ function App() {
                         </button>
                     </div>
 
-                    {/* ── Badge modalità ── */}
-                    <p className="mode-badge mt-3 mb-0">
-                        Modalità attiva:{' '}
-                        <strong>
-                            {mode === 'rag'
-                                ? '📚 RAG (PGVector + nomic-embed-text + qwen3:8b)'
-                                : '💬 Chat diretta (qwen3:8b)'}
-                        </strong>
-                    </p>
-
-                </div>
-            </div>
+            {config && (
+                <p style={{ marginTop: '14px', fontSize: '11px', color: '#9ca3af' }}>
+                    Chat Model: <strong>{config.chatModel || 'non configurato'}</strong> | Embedding: <strong>{config.embeddingModel || 'non configurato'}</strong>
+                </p>
+            )}
         </div>
     );
 }
