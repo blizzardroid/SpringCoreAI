@@ -197,6 +197,7 @@ function App() {
                             ) : 'Invia ➤'}
                         </button>
                     </div>
+                </div>
 
             {config && (
                 <p style={{ marginTop: '14px', fontSize: '11px', color: '#9ca3af' }}>
@@ -204,7 +205,8 @@ function App() {
                 </p>
             )}
         </div>
-    );
+    </div>
+);
 }
 
 export default App;
