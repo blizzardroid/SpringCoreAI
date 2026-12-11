@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
@@ -23,12 +22,10 @@ public class IngestionService {
     private static final Logger logger = LoggerFactory.getLogger(IngestionService.class);
     
     private final VectorStore vectorStore;
-    private final TokenTextSplitter splitter;
 
     public IngestionService(VectorStore vectorStore) {
         this.vectorStore = vectorStore;
-        // chunkSize=800 token, minChunkSizeChars=350, minChunkLengthToEmbed=5, maxNumChunks=10000, keepSeparator=true
-        this.splitter = new TokenTextSplitter();
+        logger.debug("IngestionService created with VectorStore: {}", vectorStore.getClass().getName());
     }
 
     public int ingest(MultipartFile file) throws IOException {
@@ -51,20 +48,14 @@ public class IngestionService {
             // Aggiunge metadato sorgente a ogni documento
             documents.forEach(doc -> doc.getMetadata().put("source", originalFilename));
 
-            // 2. TRANSFORM — Suddivide in chunk con overlap
-            logger.debug("Splitting documents into chunks...");
-            List<Document> chunks = splitter.apply(documents);
-            logger.info("Generated {} chunks from document", chunks.size());
-
-            // 3. LOAD — Calcola gli embedding (Ollama nomic-embed-text) e salva in PGVector
-            logger.debug("Adding {} embeddings to vector store...", chunks.size());
-            vectorStore.add(chunks);
+            // 2. TRANSFORM — Suddivide in chunk (usiamo il splitting interno del VectorStore)
+            logger.debug("Splitting {} documents into chunks...", documents.size());
+            vectorStore.add(documents);
             
-            return chunks.size();
+            return documents.size();
         } finally {
             Files.deleteIfExists(tempFile);
             logger.debug("Cleaned up temporary file: {}", tempFile);
         }
     }
 }
-
